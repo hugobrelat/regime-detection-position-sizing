@@ -84,6 +84,32 @@ The notebooks are written in French and must be run in order. Notebooks 04, 05 a
 | 08 | `08_strategie_finale` | final strategy, robustness to costs and sub-periods, project conclusion |
 | 09 | `09_pistes` | forecast combination, risk-free rate, test on 5 equity indices |
 
+## Package
+
+The models used in the final strategy are also packaged in `src/regimes_quant`:
+
+| Module | Content |
+|---|---|
+| `data.py` | Yahoo Finance download, risk-free rate (^IRX) |
+| `backtest.py` | backtest engine with costs and risk-free rate, performance summary, vol-targeting, hysteresis |
+| `volatility.py` | EWMA, walk-forward GARCH(1,1), BOCPD, forecast evaluation |
+| `hmm.py` | 3-regime HMM estimation, forward filter, walk-forward crisis probability |
+| `stats.py` | Probabilistic and Deflated Sharpe Ratio |
+
+The final strategy in a few lines:
+
+```python
+from regimes_quant import (telecharger, taux_sans_risque, prevision_bocpd, p_crise_hmm_wf,
+                           hysteresis, vol_target, run_backtest, summary)
+
+rets, logrets = telecharger("SPY")
+p_crise = p_crise_hmm_wf(logrets)                 # 2003-2026, walk-forward
+rets = rets.loc[p_crise.index]
+
+w = vol_target(prevision_bocpd(logrets).loc[rets.index]) * (1 - hysteresis(p_crise, 0.5, 0.2))
+summary(run_backtest(w, rets, taux_sans_risque(rets.index)), "Final strategy")
+```
+
 ## Setup
 
 ```bash
