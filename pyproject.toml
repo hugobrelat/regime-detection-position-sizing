@@ -1,10 +1,10 @@
 [project]
 name = "regimes-quant"
 version = "0.1.0"
-description = "Add your description here"
+description = "Market regime detection (HMM, BOCPD) and adaptive position sizing"
 readme = "README.md"
 authors = [
-    { name = "brelat", email = "hbrelat@gmail.com" }
+    { name = "Hugo Brelat" }
 ]
 requires-python = ">=3.12"
 dependencies = [
